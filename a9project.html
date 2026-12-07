@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusNav | GNIOT</title>
+<style>
+  :root{--bg:#f5f5f7;--card:#fff;--ink:#111;--muted:#6e6e73;--line:#e5e5ea}
+  *{box-sizing:border-box;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+  body{background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 20px}
+  nav{width:100%;max-width:960px;padding:22px 0;font-weight:700;letter-spacing:-.3px;font-size:20px}
+  .hero{text-align:center;margin-top:8vh;width:100%;max-width:640px}
+  h1{font-size:clamp(34px,7vw,56px);letter-spacing:-1.5px;margin-top:36px}
+  .sub{color:var(--muted);font-size:18px;margin-top:8px}
+
+  /* Search */
+  .search{position:relative}
+  .search input{width:100%;padding:18px 22px;border-radius:18px;border:1px solid var(--line);background:var(--card);
+    font-size:17px;outline:none;box-shadow:0 8px 30px rgba(0,0,0,.06);transition:box-shadow .3s,transform .3s}
+  .search input:focus{box-shadow:0 12px 40px rgba(0,0,0,.14);transform:scale(1.015)}
+  .results{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--card);border-radius:18px;
+    box-shadow:0 16px 50px rgba(0,0,0,.15);overflow:hidden;text-align:left;display:none;z-index:5}
+  .results.show{display:block;animation:pop .25s ease}
+  .item{padding:14px 20px;cursor:pointer;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);transition:background .15s}
+  .item:hover{background:#f2f2f4}.item small{color:var(--muted)}
+
+  /* Buttons: black, white text, iPhone-style press */
+  .btn{background:#000;color:#fff;border:none;border-radius:999px;padding:15px 30px;font-size:16px;font-weight:600;cursor:pointer;
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,opacity .2s;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .btn:hover{transform:scale(1.04)}
+  .btn:active{transform:scale(.93);opacity:.85}
+  .actions{margin-top:28px}
+
+  /* Chat */
+  .chat{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .chat.show{display:flex}
+  .panel{background:var(--card);width:100%;max-width:520px;height:75vh;border-radius:28px 28px 0 0;display:flex;flex-direction:column;
+    animation:slide .4s cubic-bezier(.32,.72,0,1)}
+  .head{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:700}
+  .head button{background:none;border:none;font-size:22px;cursor:pointer;transition:transform .2s}.head button:active{transform:scale(.8)}
+  .msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:82%;padding:12px 16px;border-radius:20px;line-height:1.4;animation:pop .25s ease}
+  .bot{background:#f2f2f4;align-self:flex-start}.me{background:#000;color:#fff;align-self:flex-end}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;transition:transform .2s}
+  .chip:active{transform:scale(.9)}
+  .input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+  .input input{flex:1;padding:14px 18px;border-radius:999px;border:1px solid var(--line);font-size:16px;outline:none}
+  .input .btn{padding:12px 22px}
+/* Info button + About popup */
+nav{display:flex;justify-content:space-between;align-items:center}
+.info{width:36px;height:36px;border-radius:50%;background:#000;color:#fff;border:none;font-size:18px;font-weight:700;
+  cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.info:hover{transform:scale(1.1)}.info:active{transform:scale(.88)}
+.about{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.about.show{display:flex}
+.card{background:var(--card);max-width:440px;width:100%;border-radius:28px;padding:28px;animation:pop .3s ease;max-height:85vh;overflow-y:auto}
+.card h2{letter-spacing:-.5px;margin-bottom:10px}
+.card p{color:var(--muted);line-height:1.5}
+.card h3{margin-top:20px;font-size:15px}
+.team{list-style:none;padding:0;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.team li{background:#f2f2f4;padding:8px 14px;border-radius:999px;font-size:14px}
+.card .btn{margin-top:24px;width:100%}
+  @keyframes pop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes slide{from{transform:translateY(100%)}to{transform:none}}
+  /* ===== Dark top ===== */
+body{padding:0;align-items:stretch}
+
+.top{background:linear-gradient(180deg,#000 0%,#0b1026 100%);color:#fff;padding:0 24px 20px}
+.top nav,.top .search,.top h1,.top .sub{max-width:960px;margin-left:auto;margin-right:auto}
+.top nav{color:#fff}
+.top .info{background:#fff;color:#000}
+.top .search{margin-top:10px}
+.top h1{margin-top:50px;text-align:left;font-size:clamp(36px,8vw,68px);letter-spacing:-2px}
+.top .sub{color:#b5b5bd;text-align:left}
+
+/* Zigzag edge with blue outline */
+.wave-wrap{position:relative;height:80px;margin-top:-1px}
+.wave{position:absolute;inset:0}
+.wave.teal{background:#2ec4d6;clip-path:polygon(0 0,100% 0,100% 55%,85% 75%,65% 45%,45% 70%,25% 40%,0 65%)}
+.wave.dark{background:#0b1026;clip-path:polygon(0 0,100% 0,100% 40%,85% 60%,65% 30%,45% 55%,25% 25%,0 50%)}
+
+.light{text-align:center;padding:0 20px 60px}
+
+/* Logo size */
+.logos{display:flex;align-items:center;gap:14px}
+.logos img{height:44px;width:auto;border-radius:8px}
+.logos .bar{width:1px;height:30px;background:#fff;opacity:.6}
+/* Menu bar */
+.top nav.menu{max-width:960px;margin:0 auto;padding:14px 24px;justify-content:flex-start;gap:30px}
+.menu .logos img{height:36px}
+.links{display:flex;flex-wrap:wrap;gap:26px}
+.links a{color:#fff;text-decoration:none;font-size:14px;font-weight:500;opacity:.8;transition:opacity .2s}
+.links a:hover{opacity:1}
+.menu .info{margin-left:0;width:20px;height:20px;font-size:13px}
+/* Pop effect on menu links */
+.links a{transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.links a:hover{opacity:1;transform:scale(1.05)}
+.links a:active{transform:scale(.95)}
+.results{color:#111}
+/* White part background (gives the glass something to blur) */
+.light{min-height:80vh;padding:40px 20px 80px;
+  background:
+    radial-gradient(circle at 15% 30%,rgba(90,200,250,.5),transparent 45%),
+    radial-gradient(circle at 85% 70%,rgba(46,196,214,.4),transparent 45%),
+    #fff}
+
+/* Apple-style glass cards */
+.tiles{max-width:1000px;margin:40px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;text-align:left}
+.tile{position:relative;isolation:isolate;overflow:hidden;height:300px;border-radius:32px;padding:24px;
+  display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,#5ac8fa,#1d3b6b 60%,#0b1026);
+  box-shadow:0 20px 50px rgba(0,0,0,.22);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+
+/* your photo, blurred */
+.tile::before{content:"";position:absolute;inset:-20px;z-index:-2;background:var(--img) center/cover;filter:blur(10px) saturate(1.3)}
+
+/* glass layer */
+.tile::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 55%,rgba(255,255,255,.15));
+  backdrop-filter:blur(8px) saturate(160%);-webkit-backdrop-filter:blur(8px) saturate(160%);
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.2)}
+
+.tile:hover{transform:scale(1.03)}
+.tile:active{transform:scale(.97)}
+.tile h3{margin:0 0 4px;font-size:24px;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.tile p{margin:0;font-size:14px;opacity:.92;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.light{background:#fff}
+.tile{background:linear-gradient(135deg,#1d3b6b,#0b1026)}
+body,.wave-wrap,.light{background:#fff}
+.tile::before{filter:blur(3px) saturate(1.1)}
+.tile::after{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+/* Readable text + softer shadow */
+.tile::after{background:linear-gradient(180deg,rgba(255,255,255,.15) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 100%)}
+.tile{box-shadow:0 22px 50px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.15)}
+.tile h3{text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.tile p{text-shadow:0 2px 8px rgba(0,0,0,.6);opacity:1}
+/* Lighter fade */
+.tile::after{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35) 100%)}
+/* Footer */
+.foot{background:linear-gradient(180deg,#0b1026,#000);color:#fff;padding:50px 24px 24px}
+.foot-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px}
+.foot-logos{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.foot-logos img{height:40px;width:auto;border-radius:8px}
+.foot h4{margin:0 0 4px;font-size:20px}
+.foot p{margin:0;color:#b5b5bd;font-size:14px}
+.foot h5{margin:0 0 12px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#8e8e99}
+.foot-col{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.foot-col a,.foot-col span{color:#fff;text-decoration:none;opacity:.85}
+.foot-col a:hover{opacity:1}
+.foot .foot-note{max-width:1000px;margin:28px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.15);font-size:12px;color:#8e8e99}
+.foot .foot-copy{max-width:1000px;margin:8px auto 0;font-size:12px;color:#8e8e99}
+.card{scrollbar-width:none}
+.card::-webkit-scrollbar{display:none}
+.results{max-height:50vh;overflow-y:auto}
+/* Map popup */
+.mapbox{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;visibility:hidden;opacity:0;transition:opacity .25s}
+.mapbox.show{visibility:visible;opacity:1}
+.mapcard{position:relative;background:#fff;border-radius:24px;padding:16px;max-width:1000px;width:100%;max-height:90vh;overflow:auto}
+.mapclose{position:absolute;top:10px;right:12px;width:34px;height:34px;border:none;border-radius:50%;background:#000;color:#fff;font-size:16px;cursor:pointer;z-index:2}
+</style>
+</head>
+<body>
+<header class="top">
+ <nav class="menu">
+  <div class="logos">
+    <img src="images/gniot.png" alt="GNIOT logo">
+    <span class="bar"></span>
+    <img src="images/appicon.png" alt="CampusNav icon">
+  </div>
+
+  <div class="links">
+  <a href="a9project.html" target="_blank">CampusNav</a>
+  <a href="engineering.html" target="_blank">Engineering Block</a>
+  <a href="gips.html" target="_blank">GIPS</a>
+  <a href="gims.html" target="_blank">GIMS</a>
+  <a href="hostels.html" target="_blank">Hostels</a>
+  <a href="outreach.html" target="_blank">Outreach Cell</a>
+  <a href="cafeteria.html" target="_blank">Cafeteria</a>
+</div>
+
+  <button class="info" id="openAbout" title="About this app">i</button>
+</nav>
+  <div class="search">
+    <input id="q" placeholder="Search a place, lab, washroom, faculty room…" autocomplete="off">
+    <div class="results" id="results"></div>
+  </div>
+
+  <h1>Welcome to CampusNav.</h1>
+  <p class="sub">GNIOT Campus Guided App</p>
+</header>
+
+<div class="wave-wrap">
+  <div class="wave teal"></div>
+  <div class="wave dark"></div>
+</div>
+
+<section class="light">
+  <button class="btn" id="openChat">Ask AI Assistant</button>
+
+  <div class="tiles">
+    <a href="#" class="tile" style="--img:url('images/cards/navigation.jpg')">
+      <h3>Campus Navigation</h3>
+      <p>Floor by floor</p>
+    </a>
+    <a href="#" class="tile" style="--img:url('images/cards/labs.jpg')">
+      <h3>Labs &amp; Departments</h3>
+      <p>Find every lab and department</p>
+    </a>
+    <a href="#" class="tile" style="--img:url('images/cards/facilities.jpg')">
+      <h3>Campus Facilities</h3>
+      <p>Sports grounds, cafeteria and more</p>
+    </a>
+    <a href="#" class="tile" style="--img:url('images/cards/help.jpg')">
+      <h3>Student Help &amp; Info</h3>
+      <p>Offices, support and information</p>
+    </a>
+  </div>
+</section>
+
+<div class="mapbox" id="mapbox">
+  <div class="mapcard">
+    <button class="mapclose" id="mapclose">✕</button>
+    <div data-campus-map></div>
+  </div>
+</div>
+<footer class="foot">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <div class="foot-logos">
+        <img src="images/gniot.png" alt="GNIOT logo">
+        <img src="images/appicon.png" alt="CampusNav icon">
+      </div>
+      <h4>CampusNav</h4>
+      <p>GNIOT Campus Guided App</p>
+    </div>
+
+    <div class="foot-col">
+      <h5>Explore</h5>
+      <a href="engineering.html" target="_blank">Engineering Block</a>
+      <a href="gips.html" target="_blank">GIPS</a>
+      <a href="gims.html" target="_blank">GIMS</a>
+      <a href="hostels.html" target="_blank">Hostels</a>
+      <a href="outreach.html" target="_blank">Outreach Cell</a>
+      <a href="cafeteria.html" target="_blank">Cafeteria</a>
+    </div>
+
+    <div class="foot-col">
+      <h5>Created by</h5>
+      <span>Ayush Raj</span>
+      <span>Abhiraj</span>
+      <span>Chandramani</span>
+      <span>Devansh Tripathi</span>
+      <span>Abhishek Bajpai</span>
+      <span>Dev Singh</span>
+    </div>
+  </div>
+
+  <p class="foot-note">Room numbers and locations may change. Please check with the Outreach Cell if you are unsure.</p>
+  <p class="foot-copy">© 2026 CampusNav · GNIOT</p>
+</footer>
+<div class="about" id="about">
+  <div class="card">
+    <h2>About CampusNav</h2>
+    <p>CampusNav is a smart guide for the GNIOT campus. Search any place, lab, washroom or faculty room, see which floor it is on, and ask our AI assistant when you are lost.</p>
+    <h3>Why we built it</h3>
+<p>Finding a room on a big campus can be confusing, especially in the first few weeks. We built CampusNav so that no student has to walk in circles or keep asking for directions. Our goal was simple: make every corner of GNIOT easy to find.</p>
+
+<h3>What makes it useful</h3>
+<p>Everything is in one place. You can search by place name or room number, or just ask the assistant in plain words. Each answer tells you the building, the floor, the room and a nearby landmark, so you always know what to look for when you arrive.</p>
+
+<h3>Our vision</h3>
+<p>We want CampusNav to grow into a complete digital guide for the campus, with floor maps, step-by-step directions, photos of every place, and information about labs, departments, facilities and student support.</p>
+
+<h3>How we built it</h3>
+<p>CampusNav is built by students using HTML, CSS and JavaScript. All place data was collected by our team by walking through the campus floor by floor, and it is stored in one simple file so it is easy to update.</p>
+
+<h3>Help us improve</h3>
+<p>If you find a wrong room number or a missing place, please tell the Outreach Cell or any member of our team. Your feedback helps us keep CampusNav accurate for everyone.</p>
+
+<h3>Thank you</h3>
+<p>We thank our supervisor, our faculty and everyone at GNIOT who supported this project.</p>
+    <h3>Created by</h3>
+    <ul class="team">
+      <li>Ayush Raj</li>
+      <li>Abhiraj</li>
+      <li>Devansh Tripathi</li>
+      <li>Abhishek Bajpai</li>
+      <li>Chandramani</li>
+      <li>Dev Singh</li>
+    </ul>
+    <button class="btn" id="closeAbout">Close</button>
+  </div>
+</div>
+
+<div class="chat" id="chat">
+  <div class="panel">
+    <div class="head"><span>CampusNav AI</span><button id="closeChat">✕</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="input"><input id="ci" placeholder="Where is the cafeteria?"><button class="btn" id="send">Send</button></div>
+  </div>
+</div>
+
+<script src="places.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const floorName = f => f === 0 ? "Ground floor" : f + (f===1?"st":f===2?"nd":f===3?"rd":"th") + " floor";
+const find = t => { t = t.toLowerCase();
+  return places.filter(p => p.name.toLowerCase().includes(t) || p.keywords.some(k => t.includes(k) || k.includes(t))); };
+
+/* ---- Search ---- */
+$("q").addEventListener("input", e => {
+  const t = e.target.value.trim(), box = $("results");
+  if (!t) { box.classList.remove("show"); return; }
+  const r = find(t);
+  box.innerHTML = r.length
+    ? r.map((p,i) => `<div class="item" data-i="${places.indexOf(p)}">${p.name}<small>${floorName(p.floor)}</small></div>`).join("")
+    : `<div class="item">No place found</div>`;
+  box.classList.add("show");
+});
+$("results").addEventListener("click", e => {
+  const el = e.target.closest(".item"); if (!el || el.dataset.i === undefined) return;
+  const p = places[el.dataset.i];
+  // map.html isn't built yet, so show a message instead of a broken link.
+  // LATER: replace the next line with:
+  // window.location.href = `map.html?floor=${p.floor}&place=${encodeURIComponent(p.name)}`;
+  $("mapbox").classList.add("show"); $("results").classList.remove("show");
+});
+
+/* ---- AI assistant (rule-based for now) ---- */
+const open = () => { $("chat").classList.add("show"); if (!$("msgs").children.length) bot("Hi! Ask me where any place is on campus."); };
+$("openChat").onclick = open;
+$("closeChat").onclick = () => $("chat").classList.remove("show");
+function add(cls, html){ const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html;
+  $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; return d; }
+const bot = h => add("bot", h);
+const loc = p => p.outdoor ? "Campus" : floorName(p.floor);
+function reply(p){
+  const parts = [];
+  if (!p.outdoor) parts.push(`in the ${p.building}, on the ${floorName(p.floor)}`);
+  if (p.room) parts.push(`room no. ${p.room}`);
+  if (p.near) parts.push(p.near);
+  bot(`${p.name} is ${parts.join(", ")}.${p.note ? " " + p.note : ""}`);
+}
+function best(text){
+  const t = text.toLowerCase();
+  const scored = places.map(p => ({p, s: p.keywords.filter(k => t.includes(k)).reduce((n, k) => n + k.length, 0)})).filter(x => x.s > 0);
+  const top = Math.max(0, ...scored.map(x => x.s));
+  return scored.filter(x => x.s === top).map(x => x.p);
+}
+function pick(list){
+  if (list.length === 1) return reply(list[0]);
+  const floors = [...new Set(list.map(p => p.floor))].sort((a, b) => a - b);
+  if (list.length > 12 && floors.length > 1) {
+    const d = bot(`I found ${list.length} places. Which floor?<div class="chips">` + floors.map(f => `<span class="chip">${floorName(f)}</span>`).join("") + `</div>`);
+    d.querySelectorAll(".chip").forEach((c, i) => c.onclick = () => { add("me", c.textContent); pick(list.filter(p => p.floor === floors[i])); });
+    return;
+  }
+  const shown = list.slice(0, 12);
+  const d = bot(`I found ${list.length} places. Which one are you looking for?<div class="chips">` + shown.map(p => `<span class="chip">${p.name}</span>`).join("") + `</div>`);
+  d.querySelectorAll(".chip").forEach((c, i) => c.onclick = () => { add("me", shown[i].name); reply(shown[i]); });
+}
+function ask(text){
+  add("me", text);
+  if (/who (created|made|built|developed|designed)|created you|made you|built you|your (creator|developer|maker)/i.test(text)) return bot("I was created by Ayush Raj and team.");
+  const r = best(text);
+  const list = r.length ? r : find(text);
+  if (!list.length) return bot("Sorry, I don't have that place yet. Try another name.");
+  pick(list);
+}
+const send = () => { const v = $("ci").value.trim(); if (v){ $("ci").value = ""; ask(v); } };
+$("send").onclick = send;
+$("ci").addEventListener("keydown", e => e.key === "Enter" && send());
+$("mapclose").onclick = () => $("mapbox").classList.remove("show");
+$("mapbox").onclick = e => { if (e.target === $("mapbox")) $("mapbox").classList.remove("show"); };
+/* ---- About popup ---- */
+$("openAbout").onclick = () => $("about").classList.add("show");
+$("closeAbout").onclick = () => $("about").classList.remove("show");
+$("about").onclick = e => { if (e.target === $("about")) $("about").classList.remove("show");
+ }; 
+document.addEventListener("click", e => { if (!e.target.closest(".search")) $("results").classList.remove("show"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("results").classList.remove("show"); });
+</script>
+<script src="campus-map.js"></script>
+</body>
+</html>
